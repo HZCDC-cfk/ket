@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 KET趣味背单词</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 标题 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 35px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            opacity: 0.85;
+            margin-top: 5px;
+        }
+        
+        /* 标签页切换 */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            color: #555;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+        
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 主布局 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+        
+        .sidebar h4 {
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+        
+        .sidebar .stats {
+            background: #f8f9fc;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 18px;
+        }
+        
+        .sidebar .stats span {
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .sidebar hr {
+            border: none;
+            border-top: 1px solid #e9edf4;
+            margin: 16px 0;
+        }
+        
+        .sidebar label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar select, .sidebar input[type="radio"] {
+            cursor: pointer;
+        }
+        
+        .sidebar .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin: 8px 0 4px;
+        }
+        
+        .sidebar .radio-group label {
+            font-weight: 400;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .sidebar select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e9edf4;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            margin-top: 4px;
+        }
+        
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-warning:hover {
+            background: #e08e0b;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd6;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px 35px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        
+        .main-content .question {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+        
+        .main-content .question .highlight {
+            color: #667eea;
+            font-weight: 700;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 16px 0 20px;
+        }
+        
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border: 2px solid #e9edf4;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        
+        .options label:hover {
+            border-color: #667eea;
+            background: #f8f9fc;
+        }
+        
+        .options input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+        
+        .options label.selected {
+            border-color: #667eea;
+            background: #eef1ff;
+        }
+        
+        .spell-input {
+            padding: 12px 16px;
+            border: 2px solid #e9edf4;
+            border-radius: 10px;
+            font-size: 18px;
+            width: 100%;
+            max-width: 350px;
+            transition: border-color 0.3s;
+        }
+        
+        .spell-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .feedback {
+            font-size: 18px;
+            padding: 12px 0;
+            min-height: 40px;
+        }
+        
+        .feedback.correct {
+            color: #27ae60;
+        }
+        
+        .feedback.wrong {
+            color: #e74c3c;
+        }
+        
+        .example-box {
+            background: #f8f9fc;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-top: 8px;
+            color: #555;
+            font-size: 15px;
+        }
+        
+        .example-box .label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* 进度页 */
+        .progress-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 600px) {
+            .progress-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .chart-box {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chart-box h4 {
+            color: #555;
+            margin-bottom: 12px;
+        }
+        
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+        }
+        
+        .pie-chart .center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .bar-chart {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0;
+        }
+        
+        .bar-item .label {
+            font-size: 13px;
+            color: #555;
+            width: 80px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        
+        .bar-item .bar-bg {
+            flex: 1;
+            height: 22px;
+            background: #e9edf4;
+            border-radius: 11px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-item .bar-fill {
+            height: 100%;
+            border-radius: 11px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+        
+        .bar-item .percent {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            width: 40px;
+            flex-shrink: 0;
+        }
+        
+        /* 表格 */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+        }
+        
+        table td {
+            padding: 9px 14px;
+            border-bottom: 1px solid #e9edf4;
+        }
+        
+        table tr:hover td {
+            background: #f8f9fc;
+        }
+        
+        .empty-msg {
+            text-align: center;
+            color: #999;
+            padding: 30px 0;
+            font-size: 16px;
+        }
+        
+        .action-row {
+            margin-top: 15px;
+        }
+        
+        /* 词库统计 */
+        .word-count {
+            font-size: 13px;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- 头部 -->
+    <div class="header">
+        <h1>📚 KET趣味背单词</h1>
+        <p>基于KET官方词库 · 四种学习模式 · 进度追踪</p>
+    </div>
+    
+    <!-- 标签页 -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-learn">🎯 学习</button>
+        <button class="tab-btn" data-tab="tab-progress">📈 学习进度</button>
+        <button class="tab-btn" data-tab="tab-wrong">❌ 错题本</button>
+    </div>
+    
+    <!-- ========== 学习标签页 ========== -->
+    <div id="tab-learn" class="tab-content active">
+        <div class="main-layout">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <h4>📊 学习统计</h4>
+                <div class="stats" id="stats">
+                    📝 总词数：<span id="totalWords">0</span><br>
+                    ✅ 已掌握：<span id="masteredCount">0</span><br>
+                    ❌ 待复习：<span id="wrongCount">0</span><br>
+                    📊 正确率：<span id="accuracy">0%</span>
+                </div>
+                
+                <hr>
+                
+                <h4>🎨 选择学习模式</h4>
+                <div class="radio-group" id="modeGroup">
+                    <label><input type="radio" name="mode" value="en2zh" checked> 英→中</label>
+                    <label><input type="radio" name="mode" value="zh2en"> 中→英</label>
+                    <label><input type="radio" name="mode" value="spell"> 拼写练习</label>
+                </div>
+                
+                <hr>
+                
+                <h4>📂 按话题筛选</h4>
+                <select id="topicFilter">
+                    <option value="all">全部</option>
+                </select>
+                <div class="word-count" id="topicWordCount"></div>
+                
+                <hr>
+                
+                <button class="btn btn-warning" onclick="resetProgress()">🔄 重新开始</button>
+            </div>
+            
+            <!-- 主内容 -->
+            <div class="main-content">
+                <div class="question" id="question">请选择 'apple' 的中文意思：</div>
+                
+                <div id="answerArea">
+                    <div class="options" id="optionsContainer">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="submitAnswer()">✅ 确认答案</button>
+                    <button class="btn btn-success" onclick="nextQuestion()">⏭️ 下一题</button>
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <hr style="margin: 16px 0; border-color: #e9edf4;">
+                
+                <div class="example-box">
+                    <span class="label">📖 例句：</span>
+                    <span id="exampleDisplay">I eat an apple every day.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== 进度标签页 ========== -->
+    <div id="tab-progress" class="tab-content">
+        <div class="progress-grid">
+            <div class="chart-box">
+                <h4>📊 总体学习进度</h4>
+                <div class="pie-chart" id="pieChart">
+                    <svg width="200" height="200" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="80" fill="#e9edf4"/>
+                        <circle id="pieFill" cx="100" cy="100" r="80" fill="none" 
+                                stroke="#2ecc71" stroke-width="40" 
+                                stroke-dasharray="0 502" stroke-dashoffset="0"
+                                transform="rotate(-90 100 100)" 
+                                style="transition: stroke-dasharray 0.6s ease;"/>
+                        <text x="100" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="#333">0%</text>
+                        <text x="100" y="118" text-anchor="middle" font-size="12" fill="#888">已掌握</text>
+                    </svg>
+                </div>
+                <div style="margin-top:8px;font-size:14px;color:#666;">
+                    已掌握 <span id="pieMastered">0</span> / <span id="pieTotal">0</span> 个单词
+                </div>
+            </div>
+            
+            <div class="chart-box">
+                <h4>📊 各话题掌握率</h4>
+                <div class="bar-chart" id="topicBars">
+                    <!-- 由JS动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <h4 style="margin: 10px 0 6px;">📋 已掌握单词列表</h4>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>英文</th><th>中文</th><th>话题</th></tr></thead>
+                <tbody id="masteredTable">
+                    <tr><td colspan="3" class="empty-msg">还没有已掌握的单词，加油！</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- ========== 错题本标签页 ========== -->
+    <div id="tab-wrong" class="tab-content">
+        <h4>❌ 需要复习的单词</h4>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>英文</th><th>中文</th><th>话题</th></tr></thead>
+                <tbody id="wrongTable">
+                    <tr><td colspan="3" class="empty-msg">🎉 太棒了！没有错题！</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="action-row">
+            <button class="btn btn-danger" onclick="reviewWrong()">📝 复习错题</button>
+        </div>
+    </div>
+    
+</div>
+
+<script>
+// ============================================================
+// 1. KET词库数据（全部内置）
+// ============================================================
+const wordData = [
+    // ---- Unit 1: 家庭与朋友 ----
+    { word: "grandparent", meaning: "祖父母", topic: "家庭与朋友", example: "visit my grandparents" },
+    { word: "parent", meaning: "父母", topic: "家庭与朋友", example: "my parents are teachers" },
+    { word: "cousin", meaning: "表兄妹", topic: "家庭与朋友", example: "play with my cousin" },
+    { word: "friendly", meaning: "友好的", topic: "家庭与朋友", example: "a friendly dog" },
+    { word: "shy", meaning: "害羞的", topic: "家庭与朋友", example: "a shy boy" },
+    { word: "curly", meaning: "卷曲的", topic: "家庭与朋友", example: "curly hair" },
+    { word: "grandmother", meaning: "祖母/外婆", topic: "家庭与朋友", example: "my grandmother is kind" },
+    { word: "grandfather", meaning: "祖父/外公", topic: "家庭与朋友", example: "grandfather's hat" },
+    { word: "uncle", meaning: "叔叔/舅舅", topic: "家庭与朋友", example: "my uncle lives in London" },
+    { word: "aunt", meaning: "阿姨/姑姑", topic: "家庭与朋友", example: "visit my aunt" },
+    { word: "daughter", meaning: "女儿", topic: "家庭与朋友", example: "their daughter is five" },
+    { word: "son", meaning: "儿子", topic: "家庭与朋友", example: "my son likes football" },
+    
+    // ---- Unit 2: 食物与饮品 ----
+    { word: "vegetables", meaning: "蔬菜", topic: "食物与饮品", example: "eat fresh vegetables" },
+    { word: "fruit", meaning: "水果", topic: "食物与饮品", example: "a bowl of fruit" },
+    { word: "chicken", meaning: "鸡肉/小鸡", topic: "食物与饮品", example: "fried chicken" },
+    { word: "delicious", meaning: "美味的", topic: "食物与饮品", example: "The cake is delicious." },
+    { word: "order", meaning: "点餐", topic: "食物与饮品", example: "order food online" },
+    { word: "menu", meaning: "菜单", topic: "食物与饮品", example: "look at the menu" },
+    { word: "apple", meaning: "苹果", topic: "食物与饮品", example: "an apple a day" },
+    { word: "banana", meaning: "香蕉", topic: "食物与饮品", example: "a bunch of bananas" },
+    { word: "orange", meaning: "橙子/橙色", topic: "食物与饮品", example: "orange juice" },
+    { word: "water", meaning: "水", topic: "食物与饮品", example: "drink water" },
+    { word: "milk", meaning: "牛奶", topic: "食物与饮品", example: "a glass of milk" },
+    { word: "tea", meaning: "茶", topic: "食物与饮品", example: "a cup of tea" },
+    { word: "coffee", meaning: "咖啡", topic: "食物与饮品", example: "black coffee" },
+    { word: "juice", meaning: "果汁", topic: "食物与饮品", example: "apple juice" },
+    { word: "bread", meaning: "面包", topic: "食物与饮品", example: "a piece of bread" },
+    { word: "rice", meaning: "米饭", topic: "食物与饮品", example: "boiled rice" },
+    { word: "pasta", meaning: "意面", topic: "食物与饮品", example: "Italian pasta" },
+    { word: "fish", meaning: "鱼/鱼肉", topic: "食物与饮品", example: "fish and chips" },
+    { word: "meat", meaning: "肉", topic: "食物与饮品", example: "red meat" },
+    { word: "beef", meaning: "牛肉", topic: "食物与饮品", example: "roast beef" },
+    { word: "pork", meaning: "猪肉", topic: "食物与饮品", example: "pork chops" },
+    { word: "egg", meaning: "鸡蛋", topic: "食物与饮品", example: "fried eggs" },
+    { word: "cake", meaning: "蛋糕", topic: "食物与饮品", example: "a piece of cake" },
+    { word: "ice cream", meaning: "冰淇淋", topic: "食物与饮品", example: "an ice cream" },
+    { word: "sweet", meaning: "糖果/甜食", topic: "食物与饮品", example: "sweet food" },
+    { word: "breakfast", meaning: "早餐", topic: "食物与饮品", example: "have breakfast" },
+    { word: "lunch", meaning: "午餐", topic: "食物与饮品", example: "have lunch" },
+    { word: "dinner", meaning: "晚餐", topic: "食物与饮品", example: "have dinner" },
+    { word: "restaurant", meaning: "餐厅", topic: "食物与饮品", example: "go to a restaurant" },
+    { word: "waiter", meaning: "男服务员", topic: "食物与饮品", example: "ask the waiter" },
+    { word: "bill", meaning: "账单", topic: "食物与饮品", example: "pay the bill" },
+    
+    // ---- Unit 3: 日常生活与爱好 ----
+    { word: "usually", meaning: "通常地", topic: "日常生活与爱好", example: "I usually get up at 7." },
+    { word: "weekend", meaning: "周末", topic: "日常生活与爱好", example: "at the weekend" },
+    { word: "hobby", meaning: "爱好", topic: "日常生活与爱好", example: "What's your hobby?" },
+    { word: "collect", meaning: "收集", topic: "日常生活与爱好", example: "collect stamps" },
+    { word: "free time", meaning: "空闲时间", topic: "日常生活与爱好", example: "in my free time" },
+    { word: "cinema", meaning: "电影院", topic: "日常生活与爱好", example: "go to the cinema" },
+    { word: "music", meaning: "音乐", topic: "日常生活与爱好", example: "listen to music" },
+    { word: "draw", meaning: "画画", topic: "日常生活与爱好", example: "draw a picture" },
+    { word: "paint", meaning: "绘画/油漆", topic: "日常生活与爱好", example: "paint a rainbow" },
+    { word: "sing", meaning: "唱歌", topic: "日常生活与爱好", example: "sing a song" },
+    { word: "dance", meaning: "跳舞", topic: "日常生活与爱好", example: "dance to the music" },
+    { word: "play", meaning: "玩耍/演奏", topic: "日常生活与爱好", example: "play football" },
+    { word: "read", meaning: "阅读", topic: "日常生活与爱好", example: "read a book" },
+    { word: "write", meaning: "写", topic: "日常生活与爱好", example: "write an email" },
+    { word: "swim", meaning: "游泳", topic: "日常生活与爱好", example: "go swimming" },
+    { word: "run", meaning: "跑", topic: "日常生活与爱好", example: "go running" },
+    { word: "ride", meaning: "骑", topic: "日常生活与爱好", example: "ride a bike" },
+    { word: "drive", meaning: "驾驶", topic: "日常生活与爱好", example: "drive a car" },
+    { word: "travel", meaning: "旅行", topic: "日常生活与爱好", example: "travel abroad" },
+    { word: "cook", meaning: "做饭", topic: "日常生活与爱好", example: "cook dinner" },
+    { word: "gardening", meaning: "园艺", topic: "日常生活与爱好", example: "do gardening" },
+    { word: "photography", meaning: "摄影", topic: "日常生活与爱好", example: "digital photography" },
+    { word: "camera", meaning: "相机", topic: "日常生活与爱好", example: "take a photo with a camera" },
+    { word: "computer", meaning: "电脑", topic: "日常生活与爱好", example: "play computer games" },
+    { word: "internet", meaning: "互联网", topic: "日常生活与爱好", example: "surf the internet" },
+    
+    // ---- Unit 4: 旅行与交通 ----
+    { word: "journey", meaning: "旅程", topic: "旅行与交通", example: "a long journey" },
+    { word: "ticket", meaning: "票", topic: "旅行与交通", example: "a bus ticket" },
+    { word: "luggage", meaning: "行李", topic: "旅行与交通", example: "carry heavy luggage" },
+    { word: "by", meaning: "乘坐", topic: "旅行与交通", example: "by car" },
+    { word: "station", meaning: "车站", topic: "旅行与交通", example: "train station" },
+    { word: "arrive", meaning: "到达", topic: "旅行与交通", example: "arrive at school" },
+    { word: "car", meaning: "汽车", topic: "旅行与交通", example: "by car" },
+    { word: "bus", meaning: "公交车", topic: "旅行与交通", example: "take the bus" },
+    { word: "train", meaning: "火车", topic: "旅行与交通", example: "catch the train" },
+    { word: "plane", meaning: "飞机", topic: "旅行与交通", example: "by plane" },
+    { word: "bike", meaning: "自行车", topic: "旅行与交通", example: "ride a bike" },
+    { word: "boat", meaning: "船", topic: "旅行与交通", example: "by boat" },
+    { word: "ship", meaning: "大船/轮船", topic: "旅行与交通", example: "by ship" },
+    { word: "taxi", meaning: "出租车", topic: "旅行与交通", example: "take a taxi" },
+    { word: "underground", meaning: "地铁", topic: "旅行与交通", example: "take the underground" },
+    { word: "airport", meaning: "机场", topic: "旅行与交通", example: "at the airport" },
+    { word: "platform", meaning: "站台", topic: "旅行与交通", example: "which platform?" },
+    { word: "map", meaning: "地图", topic: "旅行与交通", example: "look at the map" },
+    { word: "holiday", meaning: "假期", topic: "旅行与交通", example: "go on holiday" },
+    { word: "hotel", meaning: "酒店", topic: "旅行与交通", example: "stay in a hotel" },
+    { word: "camping", meaning: "露营", topic: "旅行与交通", example: "go camping" },
+    { word: "beach", meaning: "海滩", topic: "旅行与交通", example: "on the beach" },
+    { word: "mountain", meaning: "山", topic: "旅行与交通", example: "climb a mountain" },
+    { word: "lake", meaning: "湖", topic: "旅行与交通", example: "by the lake" },
+    { word: "river", meaning: "河", topic: "旅行与交通", example: "swim in the river" },
+    { word: "forest", meaning: "森林", topic: "旅行与交通", example: "walk in the forest" },
+    { word: "passport", meaning: "护照", topic: "旅行与交通", example: "show your passport" },
+    { word: "suitcase", meaning: "行李箱", topic: "旅行与交通", example: "pack a suitcase" },
+    
+    // ---- Unit 5: 学习与校园 ----
+    { word: "subject", meaning: "科目", topic: "学习与校园", example: "favorite subject" },
+    { word: "classmate", meaning: "同学", topic: "学习与校园", example: "help my classmate" },
+    { word: "homework", meaning: "作业", topic: "学习与校园", example: "do my homework" },
+    { word: "exam", meaning: "考试", topic: "学习与校园", example: "pass the exam" },
+    { word: "library", meaning: "图书馆", topic: "学习与校园", example: "in the library" },
+    { word: "break", meaning: "休息", topic: "学习与校园", example: "have a break" },
+    { word: "teacher", meaning: "老师", topic: "学习与校园", example: "my English teacher" },
+    { word: "student", meaning: "学生", topic: "学习与校园", example: "a new student" },
+    { word: "classroom", meaning: "教室", topic: "学习与校园", example: "in the classroom" },
+    { word: "desk", meaning: "书桌", topic: "学习与校园", example: "sit at the desk" },
+    { word: "chair", meaning: "椅子", topic: "学习与校园", example: "sit on the chair" },
+    { word: "board", meaning: "黑板", topic: "学习与校园", example: "write on the board" },
+    { word: "pen", meaning: "钢笔", topic: "学习与校园", example: "write with a pen" },
+    { word: "pencil", meaning: "铅笔", topic: "学习与校园", example: "sharpen a pencil" },
+    { word: "ruler", meaning: "尺子", topic: "学习与校园", example: "measure with a ruler" },
+    { word: "eraser", meaning: "橡皮", topic: "学习与校园", example: "an eraser" },
+    { word: "notebook", meaning: "笔记本", topic: "学习与校园", example: "write in a notebook" },
+    { word: "dictionary", meaning: "字典", topic: "学习与校园", example: "look up in a dictionary" },
+    { word: "science", meaning: "科学", topic: "学习与校园", example: "science lab" },
+    { word: "history", meaning: "历史", topic: "学习与校园", example: "history lesson" },
+    { word: "geography", meaning: "地理", topic: "学习与校园", example: "geography class" },
+    { word: "maths", meaning: "数学", topic: "学习与校园", example: "do maths" },
+    { word: "art", meaning: "艺术", topic: "学习与校园", example: "art room" },
+    { word: "music", meaning: "音乐", topic: "学习与校园", example: "music lesson" },
+    { word: "PE", meaning: "体育", topic: "学习与校园", example: "PE class" },
+    { word: "language", meaning: "语言", topic: "学习与校园", example: "foreign language" },
+    { word: "university", meaning: "大学", topic: "学习与校园", example: "go to university" },
+    { word: "college", meaning: "学院", topic: "学习与校园", example: "at college" },
+    
+    // ---- Unit 6: 购物与服务 ----
+    { word: "shop", meaning: "商店/购物", topic: "购物与服务", example: "go shopping" },
+    { word: "price", meaning: "价格", topic: "购物与服务", example: "what's the price?" },
+    { word: "cheap", meaning: "便宜的", topic: "购物与服务", example: "a cheap shirt" },
+    { word: "expensive", meaning: "昂贵的", topic: "购物与服务", example: "too expensive" },
+    { word: "money", meaning: "钱", topic: "购物与服务", example: "save money" },
+    { word: "pay", meaning: "支付", topic: "购物与服务", example: "pay by card" },
+    { word: "cost", meaning: "花费", topic: "购物与服务", example: "it costs £10" },
+    { word: "buy", meaning: "买", topic: "购物与服务", example: "buy a present" },
+    { word: "sell", meaning: "卖", topic: "购物与服务", example: "sell lemonade" },
+    { word: "spend", meaning: "花费", topic: "购物与服务", example: "spend money" },
+    { word: "shopping centre", meaning: "购物中心", topic: "购物与服务", example: "go to the shopping centre" },
+    { word: "supermarket", meaning: "超市", topic: "购物与服务", example: "at the supermarket" },
+    { word: "market", meaning: "市场", topic: "购物与服务", example: "a street market" },
+    { word: "department store", meaning: "百货公司", topic: "购物与服务", example: "big department store" },
+    { word: "bookshop", meaning: "书店", topic: "购物与服务", example: "buy a book at the bookshop" },
+    { word: "clothes shop", meaning: "服装店", topic: "购物与服务", example: "a new clothes shop" },
+    { word: "customer", meaning: "顾客", topic: "购物与服务", example: "a regular customer" },
+    { word: "assistant", meaning: "店员", topic: "购物与服务", example: "shop assistant" },
+    { word: "sale", meaning: "促销/销售", topic: "购物与服务", example: "on sale" },
+    { word: "discount", meaning: "折扣", topic: "购物与服务", example: "get a discount" },
+    { word: "receipt", meaning: "收据", topic: "购物与服务", example: "keep the receipt" },
+    { word: "cash", meaning: "现金", topic: "购物与服务", example: "pay in cash" },
+    { word: "card", meaning: "银行卡", topic: "购物与服务", example: "pay by card" },
+    { word: "online", meaning: "网上", topic: "购物与服务", example: "shop online" },
+    { word: "size", meaning: "尺码", topic: "购物与服务", example: "what size are you?" },
+    { word: "colour", meaning: "颜色", topic: "购物与服务", example: "what colour?" },
+    { word: "fit", meaning: "合身", topic: "购物与服务", example: "it fits well" },
+    { word: "try on", meaning: "试穿", topic: "购物与服务", example: "try on the shoes" },
+    
+    // ---- Unit 7: 天气与季节 ----
+    { word: "weather", meaning: "天气", topic: "天气与季节", example: "What's the weather like?" },
+    { word: "sunny", meaning: "晴朗的", topic: "天气与季节", example: "a sunny day" },
+    { word: "rainy", meaning: "下雨的", topic: "天气与季节", example: "rainy season" },
+    { word: "cloudy", meaning: "多云的", topic: "天气与季节", example: "cloudy sky" },
+    { word: "windy", meaning: "有风的", topic: "天气与季节", example: "a windy day" },
+    { word: "snowy", meaning: "下雪的", topic: "天气与季节", example: "snowy mountain" },
+    { word: "foggy", meaning: "有雾的", topic: "天气与季节", example: "a foggy morning" },
+    { word: "storm", meaning: "暴风雨", topic: "天气与季节", example: "a big storm" },
+    { word: "thunder", meaning: "雷声", topic: "天气与季节", example: "thunder and lightning" },
+    { word: "lightning", meaning: "闪电", topic: "天气与季节", example: "a flash of lightning" },
+    { word: "temperature", meaning: "温度", topic: "天气与季节", example: "high temperature" },
+    { word: "hot", meaning: "炎热的", topic: "天气与季节", example: "It's very hot." },
+    { word: "cold", meaning: "寒冷的", topic: "天气与季节", example: "cold weather" },
+    { word: "warm", meaning: "温暖的", topic: "天气与季节", example: "a warm coat" },
+    { word: "cool", meaning: "凉爽的", topic: "天气与季节", example: "cool evening" },
+    { word: "wet", meaning: "潮湿的", topic: "天气与季节", example: "wet clothes" },
+    { word: "dry", meaning: "干燥的", topic: "天气与季节", example: "dry weather" },
+    { word: "spring", meaning: "春天", topic: "天气与季节", example: "in spring" },
+    { word: "summer", meaning: "夏天", topic: "天气与季节", example: "summer holiday" },
+    { word: "autumn", meaning: "秋天", topic: "天气与季节", example: "in autumn" },
+    { word: "winter", meaning: "冬天", topic: "天气与季节", example: "winter sports" },
+    { word: "season", meaning: "季节", topic: "天气与季节", example: "four seasons" },
+    { word: "umbrella", meaning: "雨伞", topic: "天气与季节", example: "take an umbrella" },
+    { word: "raincoat", meaning: "雨衣", topic: "天气与季节", example: "wear a raincoat" },
+    { word: "sunshine", meaning: "阳光", topic: "天气与季节", example: "bright sunshine" },
+    
+    // ---- Unit 8: 身体与健康 ----
+    { word: "body", meaning: "身体", topic: "身体与健康", example: "human body" },
+    { word: "head", meaning: "头", topic: "身体与健康", example: "shake your head" },
+    { word: "hair", meaning: "头发", topic: "身体与健康", example: "long hair" },
+    { word: "face", meaning: "脸", topic: "身体与健康", example: "wash your face" },
+    { word: "eye", meaning: "眼睛", topic: "身体与健康", example: "close your eyes" },
+    { word: "ear", meaning: "耳朵", topic: "身体与健康", example: "listen with ears" },
+    { word: "nose", meaning: "鼻子", topic: "身体与健康", example: "runny nose" },
+    { word: "mouth", meaning: "嘴巴", topic: "身体与健康", example: "open your mouth" },
+    { word: "tooth", meaning: "牙齿", topic: "身体与健康", example: "brush your teeth" },
+    { word: "arm", meaning: "手臂", topic: "身体与健康", example: "raise your arm" },
+    { word: "hand", meaning: "手", topic: "身体与健康", example: "wash your hands" },
+    { word: "leg", meaning: "腿", topic: "身体与健康", example: "long legs" },
+    { word: "foot", meaning: "脚", topic: "身体与健康", example: "on foot" },
+    { word: "finger", meaning: "手指", topic: "身体与健康", example: "point with a finger" },
+    { word: "health", meaning: "健康", topic: "身体与健康", example: "healthy food" },
+    { word: "healthy", meaning: "健康的", topic: "身体与健康", example: "a healthy diet" },
+    { word: "ill", meaning: "生病的", topic: "身体与健康", example: "feel ill" },
+    { word: "sick", meaning: "生病的", topic: "身体与健康", example: "sick leave" },
+    { word: "cold", meaning: "感冒/寒冷", topic: "身体与健康", example: "catch a cold" },
+    { word: "fever", meaning: "发烧", topic: "身体与健康", example: "have a fever" },
+    { word: "cough", meaning: "咳嗽", topic: "身体与健康", example: "have a cough" },
+    { word: "headache", meaning: "头痛", topic: "身体与健康", example: "have a headache" },
+    { word: "stomach ache", meaning: "胃痛", topic: "身体与健康", example: "have a stomach ache" },
+    { word: "medicine", meaning: "药", topic: "身体与健康", example: "take medicine" },
+    { word: "doctor", meaning: "医生", topic: "身体与健康", example: "see a doctor" },
+    { word: "hospital", meaning: "医院", topic: "身体与健康", example: "in hospital" },
+    { word: "exercise", meaning: "锻炼", topic: "身体与健康", example: "do exercise" },
+    { word: "fit", meaning: "健康的", topic: "身体与健康", example: "keep fit" },
+    { word: "strong", meaning: "强壮的", topic: "身体与健康", example: "strong muscles" },
+    
+    // ---- Unit 9: 服装与配饰 ----
+    { word: "clothes", meaning: "衣服", topic: "服装与配饰", example: "put on clothes" },
+    { word: "shirt", meaning: "衬衫", topic: "服装与配饰", example: "a white shirt" },
+    { word: "T-shirt", meaning: "T恤", topic: "服装与配饰", example: "wear a T-shirt" },
+    { word: "skirt", meaning: "裙子", topic: "服装与配饰", example: "a short skirt" },
+    { word: "dress", meaning: "连衣裙", topic: "服装与配饰", example: "wear a dress" },
+    { word: "trousers", meaning: "长裤", topic: "服装与配饰", example: "a pair of trousers" },
+    { word: "jeans", meaning: "牛仔裤", topic: "服装与配饰", example: "blue jeans" },
+    { word: "shorts", meaning: "短裤", topic: "服装与配饰", example: "wear shorts" },
+    { word: "jacket", meaning: "夹克", topic: "服装与配饰", example: "a leather jacket" },
+    { word: "coat", meaning: "外套", topic: "服装与配饰", example: "winter coat" },
+    { word: "sweater", meaning: "毛衣", topic: "服装与配饰", example: "a warm sweater" },
+    { word: "suit", meaning: "西装", topic: "服装与配饰", example: "wear a suit" },
+    { word: "uniform", meaning: "校服", topic: "服装与配饰", example: "school uniform" },
+    { word: "shoes", meaning: "鞋子", topic: "服装与配饰", example: "a pair of shoes" },
+    { word: "trainers", meaning: "运动鞋", topic: "服装与配饰", example: "wear trainers" },
+    { word: "boots", meaning: "靴子", topic: "服装与配饰", example: "walking boots" },
+    { word: "socks", meaning: "袜子", topic: "服装与配饰", example: "a pair of socks" },
+    { word: "hat", meaning: "帽子", topic: "服装与配饰", example: "wear a hat" },
+    { word: "cap", meaning: "棒球帽", topic: "服装与配饰", example: "a baseball cap" },
+    { word: "scarf", meaning: "围巾", topic: "服装与配饰", example: "a wool scarf" },
+    { word: "gloves", meaning: "手套", topic: "服装与配饰", example: "a pair of gloves" },
+    { word: "belt", meaning: "腰带", topic: "服装与配饰", example: "wear a belt" },
+    { word: "watch", meaning: "手表", topic: "服装与配饰", example: "wear a watch" },
+    { word: "sunglasses", meaning: "太阳镜", topic: "服装与配饰", example: "wear sunglasses" },
+    { word: "jewellery", meaning: "首饰", topic: "服装与配饰", example: "expensive jewellery" },
+    { word: "fashion", meaning: "时尚", topic: "服装与配饰", example: "fashion show" },
+    { word: "wear", meaning: "穿/戴", topic: "服装与配饰", example: "wear glasses" },
+    { word: "put on", meaning: "穿上", topic: "服装与配饰", example: "put on your coat" },
+    { word: "take off", meaning: "脱下", topic: "服装与配饰", example: "take off your shoes" },
+    
+    // ---- Unit 10: 动物与自然 ----
+    { word: "animal", meaning: "动物", topic: "动物与自然", example: "wild animals" },
+    { word: "pet", meaning: "宠物", topic: "动物与自然", example: "keep a pet" },
+    { word: "cat", meaning: "猫", topic: "动物与自然", example: "a black cat" },
+    { word: "dog", meaning: "狗", topic: "动物与自然", example: "walk the dog" },
+    { word: "bird", meaning: "鸟", topic: "动物与自然", example: "a flock of birds" },
+    { word: "fish", meaning: "鱼", topic: "动物与自然", example: "tropical fish" },
+    { word: "rabbit", meaning: "兔子", topic: "动物与自然", example: "a pet rabbit" },
+    { word: "horse", meaning: "马", topic: "动物与自然", example: "ride a horse" },
+    { word: "cow", meaning: "奶牛", topic: "动物与自然", example: "a herd of cows" },
+    { word: "sheep", meaning: "绵羊", topic: "动物与自然", example: "a flock of sheep" },
+    { word: "chicken", meaning: "鸡", topic: "动物与自然", example: "feed the chickens" },
+    { word: "duck", meaning: "鸭子", topic: "动物与自然", example: "a duck swims" },
+    { word: "elephant", meaning: "大象", topic: "动物与自然", example: "an elephant" },
+    { word: "giraffe", meaning: "长颈鹿", topic: "动物与自然", example: "a tall giraffe" },
+    { word: "lion", meaning: "狮子", topic: "动物与自然", example: "the lion king" },
+    { word: "tiger", meaning: "老虎", topic: "动物与自然", example: "a Bengal tiger" },
+    { word: "monkey", meaning: "猴子", topic: "动物与自然", example: "a cheeky monkey" },
+    { word: "panda", meaning: "熊猫", topic: "动物与自然", example: "giant panda" },
+    { word: "kangaroo", meaning: "袋鼠", topic: "动物与自然", example: "a baby kangaroo" },
+    { word: "dolphin", meaning: "海豚", topic: "动物与自然", example: "a friendly dolphin" },
+    { word: "insect", meaning: "昆虫", topic: "动物与自然", example: "a flying insect" },
+    { word: "butterfly", meaning: "蝴蝶", topic: "动物与自然", example: "a beautiful butterfly" },
+    { word: "nature", meaning: "自然", topic: "动物与自然", example: "in nature" },
+    { word: "tree", meaning: "树", topic: "动物与自然", example: "climb a tree" },
+    { word: "flower", meaning: "花", topic: "动物与自然", example: "pick flowers" },
+    { word: "grass", meaning: "草", topic: "动物与自然", example: "cut the grass" },
+    { word: "plant", meaning: "植物", topic: "动物与自然", example: "water the plants" },
+    { word: "sky", meaning: "天空", topic: "动物与自然", example: "in the sky" },
+    { word: "star", meaning: "星星", topic: "动物与自然", example: "look at the stars" },
+    { word: "moon", meaning: "月亮", topic: "动物与自然", example: "full moon" },
+    { word: "sun", meaning: "太阳", topic: "动物与自然", example: "the sun rises" },
+    
+    // ---- Unit 11: 时间与日期 ----
+    { word: "time", meaning: "时间", topic: "时间与日期", example: "What's the time?" },
+    { word: "clock", meaning: "钟表", topic: "时间与日期", example: "look at the clock" },
+    { word: "hour", meaning: "小时", topic: "时间与日期", example: "an hour" },
+    { word: "minute", meaning: "分钟", topic: "时间与日期", example: "wait a minute" },
+    { word: "second", meaning: "秒", topic: "时间与日期", example: "just a second" },
+    { word: "morning", meaning: "早晨", topic: "时间与日期", example: "in the morning" },
+    { word: "afternoon", meaning: "下午", topic: "时间与日期", example: "in the afternoon" },
+    { word: "evening", meaning: "傍晚", topic: "时间与日期", example: "in the evening" },
+    { word: "night", meaning: "夜晚", topic: "时间与日期", example: "at night" },
+    { word: "today", meaning: "今天", topic: "时间与日期", example: "What day is it today?" },
+    { word: "tomorrow", meaning: "明天", topic: "时间与日期", example: "see you tomorrow" },
+    { word: "yesterday", meaning: "昨天", topic: "时间与日期", example: "yesterday morning" },
+    { word: "week", meaning: "星期", topic: "时间与日期", example: "once a week" },
+    { word: "month", meaning: "月份", topic: "时间与日期", example: "this month" },
+    { word: "year", meaning: "年", topic: "时间与日期", example: "next year" },
+    { word: "Monday", meaning: "星期一", topic: "时间与日期", example: "on Monday" },
+    { word: "Tuesday", meaning: "星期二", topic: "时间与日期", example: "on Tuesday" },
+    { word: "Wednesday", meaning: "星期三", topic: "时间与日期", example: "on Wednesday" },
+    { word: "Thursday", meaning: "星期四", topic: "时间与日期", example: "on Thursday" },
+    { word: "Friday", meaning: "星期五", topic: "时间与日期", example: "on Friday" },
+    { word: "Saturday", meaning: "星期六", topic: "时间与日期", example: "on Saturday" },
+    { word: "Sunday", meaning: "星期日", topic: "时间与日期", example: "on Sunday" },
+    { word: "January", meaning: "一月", topic: "时间与日期", example: "in January" },
+    { word: "February", meaning: "二月", topic: "时间与日期", example: "in February" },
+    { word: "March", meaning: "三月", topic: "时间与日期", example: "in March" },
+    { word: "April", meaning: "四月", topic: "时间与日期", example: "in April" },
+    { word: "May", meaning: "五月", topic: "时间与日期", example: "in May" },
+    { word: "June", meaning: "六月", topic: "时间与日期", example: "in June" },
+    { word: "July", meaning: "七月", topic: "时间与日期", example: "in July" },
+    { word: "August", meaning: "八月", topic: "时间与日期", example: "in August" },
+    { word: "September", meaning: "九月", topic: "时间与日期", example: "in September" },
+    { word: "October", meaning: "十月", topic: "时间与日期", example: "in October" },
+    { word: "November", meaning: "十一月", topic: "时间与日期", example: "in November" },
+    { word: "December", meaning: "十二月", topic: "时间与日期", example: "in December" },
+    
+    // ---- Unit 13: 工作与职业 ----
+    { word: "job", meaning: "工作", topic: "工作与职业", example: "get a job" },
+    { word: "work", meaning: "工作", topic: "工作与职业", example: "go to work" },
+    { word: "nurse", meaning: "护士", topic: "工作与职业", example: "a hospital nurse" },
+    { word: "dentist", meaning: "牙医", topic: "工作与职业", example: "go to the dentist" },
+    { word: "vet", meaning: "兽医", topic: "工作与职业", example: "take the dog to the vet" },
+    { word: "police officer", meaning: "警察", topic: "工作与职业", example: "a police officer" },
+    { word: "firefighter", meaning: "消防员", topic: "工作与职业", example: "a brave firefighter" },
+    { word: "pilot", meaning: "飞行员", topic: "工作与职业", example: "an airline pilot" },
+    { word: "shop assistant", meaning: "店员", topic: "工作与职业", example: "work as a shop assistant" },
+    { word: "chef", meaning: "厨师", topic: "工作与职业", example: "a professional chef" },
+    { word: "engineer", meaning: "工程师", topic: "工作与职业", example: "a civil engineer" },
+    { word: "scientist", meaning: "科学家", topic: "工作与职业", example: "a famous scientist" },
+    { word: "artist", meaning: "艺术家", topic: "工作与职业", example: "a talented artist" },
+    { word: "musician", meaning: "音乐家", topic: "工作与职业", example: "a jazz musician" },
+    { word: "actor", meaning: "演员", topic: "工作与职业", example: "a famous actor" },
+    { word: "singer", meaning: "歌手", topic: "工作与职业", example: "a pop singer" },
+    { word: "sportsman", meaning: "男运动员", topic: "工作与职业", example: "a professional sportsman" },
+    { word: "businessman", meaning: "商人", topic: "工作与职业", example: "a successful businessman" },
+    { word: "office", meaning: "办公室", topic: "工作与职业", example: "in the office" },
+    { word: "company", meaning: "公司", topic: "工作与职业", example: "a big company" },
+    { word: "salary", meaning: "薪水", topic: "工作与职业", example: "a high salary" },
+    
+    // ---- Unit 14: 媒体与科技 ----
+    { word: "phone", meaning: "电话", topic: "媒体与科技", example: "on the phone" },
+    { word: "mobile phone", meaning: "手机", topic: "媒体与科技", example: "a new mobile phone" },
+    { word: "smartphone", meaning: "智能手机", topic: "媒体与科技", example: "use a smartphone" },
+    { word: "laptop", meaning: "笔记本电脑", topic: "媒体与科技", example: "a lightweight laptop" },
+    { word: "tablet", meaning: "平板电脑", topic: "媒体与科技", example: "a tablet computer" },
+    { word: "TV", meaning: "电视", topic: "媒体与科技", example: "watch TV" },
+    { word: "television", meaning: "电视节目", topic: "媒体与科技", example: "on television" },
+    { word: "radio", meaning: "收音机", topic: "媒体与科技", example: "listen to the radio" },
+    { word: "video", meaning: "视频", topic: "媒体与科技", example: "watch a video" },
+    { word: "game", meaning: "游戏", topic: "媒体与科技", example: "play a game" },
+    { word: "computer game", meaning: "电脑游戏", topic: "媒体与科技", example: "play computer games" },
+    { word: "website", meaning: "网站", topic: "媒体与科技", example: "visit a website" },
+    { word: "email", meaning: "电子邮件", topic: "媒体与科技", example: "send an email" },
+    { word: "message", meaning: "消息", topic: "媒体与科技", example: "leave a message" },
+    { word: "text", meaning: "短信/文本", topic: "媒体与科技", example: "send a text" },
+    { word: "social media", meaning: "社交媒体", topic: "媒体与科技", example: "use social media" },
+    { word: "app", meaning: "应用程序", topic: "媒体与科技", example: "download an app" },
+    { word: "download", meaning: "下载", topic: "媒体与科技", example: "download music" },
+    { word: "upload", meaning: "上传", topic: "媒体与科技", example: "upload a photo" },
+    { word: "screen", meaning: "屏幕", topic: "媒体与科技", example: "a large screen" },
+    { word: "keyboard", meaning: "键盘", topic: "媒体与科技", example: "type on a keyboard" },
+    { word: "mouse", meaning: "鼠标", topic: "媒体与科技", example: "click the mouse" },
+    { word: "battery", meaning: "电池", topic: "媒体与科技", example: "recharge the battery" },
+    { word: "charge", meaning: "充电", topic: "媒体与科技", example: "charge your phone" },
+    { word: "Wi-Fi", meaning: "无线网络", topic: "媒体与科技", example: "connect to Wi-Fi" },
+    { word: "password", meaning: "密码", topic: "媒体与科技", example: "enter your password" },
+    
+    // ---- Unit 15: 动词短语与功能词 ----
+    { word: "get up", meaning: "起床", topic: "动词短语与功能词", example: "I get up at 7." },
+    { word: "wake up", meaning: "醒来", topic: "动词短语与功能词", example: "wake up early" },
+    { word: "go to bed", meaning: "去睡觉", topic: "动词短语与功能词", example: "go to bed at 10." },
+    { word: "get dressed", meaning: "穿好衣服", topic: "动词短语与功能词", example: "get dressed quickly" },
+    { word: "have breakfast", meaning: "吃早餐", topic: "动词短语与功能词", example: "have breakfast together" },
+    { word: "go home", meaning: "回家", topic: "动词短语与功能词", example: "go home after school" },
+    { word: "come back", meaning: "回来", topic: "动词短语与功能词", example: "come back soon" },
+    { word: "go out", meaning: "外出", topic: "动词短语与功能词", example: "go out with friends" },
+    { word: "look for", meaning: "寻找", topic: "动词短语与功能词", example: "look for my keys" },
+    { word: "wait for", meaning: "等待", topic: "动词短语与功能词", example: "wait for the bus" },
+    { word: "ask for", meaning: "请求", topic: "动词短语与功能词", example: "ask for help" },
+    { word: "pay for", meaning: "支付", topic: "动词短语与功能词", example: "pay for the meal" },
+    { word: "turn on", meaning: "打开", topic: "动词短语与功能词", example: "turn on the TV" },
+    { word: "turn off", meaning: "关闭", topic: "动词短语与功能词", example: "turn off the lights" },
+    { word: "put on", meaning: "穿上", topic: "动词短语与功能词", example: "put on your coat" },
+    { word: "take off", meaning: "脱下/起飞", topic: "动词短语与功能词", example: "take off your shoes" },
+    { word: "look after", meaning: "照顾", topic: "动词短语与功能词", example: "look after the baby" },
+    { word: "look like", meaning: "看起来像", topic: "动词短语与功能词", example: "look like your father" },
+    { word: "be good at", meaning: "擅长", topic: "动词短语与功能词", example: "be good at maths" },
+    { word: "be interested in", meaning: "对...感兴趣", topic: "动词短语与功能词", example: "be interested in art" },
+    { word: "be afraid of", meaning: "害怕", topic: "动词短语与功能词", example: "be afraid of spiders" },
+    { word: "be bored with", meaning: "对...感到无聊", topic: "动词短语与功能词", example: "be bored with the game" },
+    { word: "be excited about", meaning: "对...兴奋", topic: "动词短语与功能词", example: "be excited about the trip" },
+    { word: "there is", meaning: "有", topic: "动词短语与功能词", example: "There is a book." },
+    { word: "there are", meaning: "有", topic: "动词短语与功能词", example: "There are some apples." },
+    { word: "a lot of", meaning: "许多", topic: "动词短语与功能词", example: "a lot of friends" },
+    { word: "lots of", meaning: "许多", topic: "动词短语与功能词", example: "lots of money" },
+    { word: "a few", meaning: "几个", topic: "动词短语与功能词", example: "a few apples" }
+];
+
+// ============================================================
+// 2. 应用程序状态
+// ============================================================
+const state = {
+    currentIndex: 0,
+    score: 0,
+    total: 0,
+    mastered: new Set(),
+    wrongWords: new Set(),
+    answered: false,
+    currentAnswer: '',
+    mode: 'en2zh',
+    topicFilter: 'all'
+};
+
+// ============================================================
+// 3. 核心函数
+// ============================================================
+
+// 获取当前筛选后的词库
+function getFilteredWords() {
+    if (state.topicFilter === 'all') {
+        return wordData;
+    }
+    return wordData.filter(w => w.topic === state.topicFilter);
+}
+
+// 获取当前单词
+function getCurrentWord() {
+    const words = getFilteredWords();
+    if (words.length === 0) return null;
+    if (state.currentIndex >= words.length) {
+        state.currentIndex = 0;
+    }
+    return words[state.currentIndex];
+}
+
+// 更新题目显示
+function updateQuestion() {
+    const w = getCurrentWord();
+    if (!w) {
+        document.getElementById('question').textContent = '📭 请添加词库或选择有效话题！';
+        document.getElementById('optionsContainer').innerHTML = '';
+        document.getElementById('exampleDisplay').textContent = '';
+        return;
+    }
+    
+    const mode = state.mode;
+    let questionText = '';
+    if (mode === 'en2zh') {
+        questionText = `请选择 '${w.word}' 的中文意思：`;
+    } else if (mode === 'zh2en') {
+        questionText = `请选择 '${w.meaning}' 的英文单词：`;
+    } else if (mode === 'spell') {
+        questionText = `请拼写 '${w.meaning}' 的英文单词：`;
+    }
+    document.getElementById('question').textContent = questionText;
+    document.getElementById('exampleDisplay').textContent = w.example;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    
+    // 生成选项
+    generateOptions(w);
+    
+    // 重置回答状态
+    state.answered = false;
+}
+
+// 生成选项
+function generateOptions(w) {
+    const container = document.getElementById('optionsContainer');
+    const words = getFilteredWords();
+    const mode = state.mode;
+    
+    if (mode === 'spell') {
+        container.innerHTML = `
+            <input type="text" class="spell-input" id="spellInput" 
+                   placeholder="输入英文单词..." autocomplete="off">
+        `;
+        // 回车提交
+        document.getElementById('spellInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') submitAnswer();
+        });
+        return;
+    }
+    
+    // 选择题模式
+    let allItems, correct, labelKey;
+    if (mode === 'en2zh') {
+        allItems = [...new Set(words.map(w => w.meaning))];
+        correct = w.meaning;
+        labelKey = 'meaning';
+    } else {
+        allItems = [...new Set(words.map(w => w.word))];
+        correct = w.word;
+        labelKey = 'word';
+    }
+    
+    // 生成干扰项
+    let distractors = allItems.filter(item => item !== correct);
+    distractors = shuffleArray(distractors).slice(0, 3);
+    let options = shuffleArray([correct, ...distractors]);
+    
+    let html = '';
+    options.forEach(opt => {
+        const isCorrect = (opt === correct);
+        html += `
+            <label onclick="selectOption(this, '${opt.replace(/'/g, "\\'")}')">
+                <input type="radio" name="answer" value="${opt.replace(/'/g, "\\'")}">
+                ${opt}
+            </label>
+        `;
+    });
+    container.innerHTML = html;
+}
+
+// 选择选项
+function selectOption(el, value) {
+    // 取消其他选中
+    document.querySelectorAll('#optionsContainer label').forEach(l => l.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input[type="radio"]').checked = true;
+    state.currentAnswer = value;
+}
+
+// 提交答案
+function submitAnswer() {
+    if (state.answered) {
+        showFeedback('⚠️ 本题已作答，请点击"下一题"继续', '');
+        return;
+    }
+    
+    const w = getCurrentWord();
+    if (!w) return;
+    
+    const mode = state.mode;
+    let userAnswer = '';
+    let correct = false;
+    
+    if (mode === 'spell') {
+        const input = document.getElementById('spellInput');
+        if (!input || input.value.trim() === '') {
+            showFeedback('⚠️ 请先输入单词！', '');
+            return;
+        }
+        userAnswer = input.value.trim();
+        correct = userAnswer.toLowerCase() === w.word.toLowerCase();
+    } else {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        if (!selected) {
+            showFeedback('⚠️ 请先选择一个答案！', '');
+            return;
+        }
+        userAnswer = selected.value;
+        if (mode === 'en2zh') {
+            correct = userAnswer === w.meaning;
+        } else {
+            correct = userAnswer === w.word;
+        }
+    }
+    
+    state.total++;
+    
+    if (correct) {
+        state.score++;
+        showFeedback('✅ 回答正确！太棒了！🎉', 'correct');
+        state.mastered.add(state.currentIndex);
+    } else {
+        const correctAnswer = mode === 'en2zh' ? w.meaning : w.word;
+        showFeedback(`❌ 正确答案是：${correctAnswer}`, 'wrong');
+        state.wrongWords.add(state.currentIndex);
+    }
+    
+    state.answered = true;
+    updateStats();
+}
+
+// 显示反馈
+function showFeedback(msg, type) {
+    const el = document.getElementById('feedback');
+    el.textContent = msg;
+    el.className = 'feedback ' + type;
+}
+
+// 下一题
+function nextQuestion() {
+    const words = getFilteredWords();
+    if (words.length === 0) return;
+    
+    state.currentIndex++;
+    if (state.currentIndex >= words.length) {
+        state.currentIndex = 0;
+        showNotification('🎉 恭喜你完成一轮学习！');
+    }
+    
+    updateQuestion();
+    updateStats();
+}
+
+// 重置进度
+function resetProgress() {
+    if (!confirm('确定要重置所有学习进度吗？')) return;
+    state.currentIndex = 0;
+    state.score = 0;
+    state.total = 0;
+    state.mastered = new Set();
+    state.wrongWords = new Set();
+    state.answered = false;
+    updateQuestion();
+    updateStats();
+    updateProgressTab();
+    updateWrongTab();
+    showNotification('🔄 已重置学习进度！');
+}
+
+// 复习错题
+function reviewWrong() {
+    const words = getFilteredWords();
+    if (state.wrongWords.size === 0) {
+        showNotification('🎉 没有错题需要复习！');
+        return;
+    }
+    // 找到第一个错题索引
+    const firstWrong = [...state.wrongWords][0];
+    if (firstWrong < words.length) {
+        state.currentIndex = firstWrong;
+        updateQuestion();
+        updateStats();
+        // 切换到学习标签
+        switchTab('tab-learn');
+        showNotification('📝 开始复习错题！');
+    }
+}
+
+// 显示通知
+function showNotification(msg) {
+    const el = document.createElement('div');
+    el.style.cssText = `
+        position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+        background: #333; color: white; padding: 14px 30px;
+        border-radius: 10px; font-size: 16px; font-weight: 600;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 9999;
+        animation: fadeIn 0.3s ease;
+    `;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+    }, 2500);
+}
+
+// ============================================================
+// 4. 统计更新
+// ============================================================
+function updateStats() {
+    const words = getFilteredWords();
+    const total = words.length;
+    const mastered = state.mastered.size;
+    const wrong = state.wrongWords.size;
+    const acc = state.total > 0 ? Math.round(state.score / state.total * 100) : 0;
+    
+    document.getElementById('totalWords').textContent = total;
+    document.getElementById('masteredCount').textContent = mastered;
+    document.getElementById('wrongCount').textContent = wrong;
+    document.getElementById('accuracy').textContent = acc + '%';
+    
+    // 话题词数
+    document.getElementById('topicWordCount').textContent = `当前话题：${total} 个单词`;
+}
+
+// ============================================================
+// 5. 进度页面更新
+// ============================================================
+function updateProgressTab() {
+    const words = getFilteredWords();
+    const total = words.length;
+    const mastered = state.mastered.size;
+    const percent = total > 0 ? Math.round(mastered / total * 100) : 0;
+    
+    // 更新饼图
+    const circumference = 502; // 2 * PI * 80
+    const dashArray = (percent / 100) * circumference;
+    const pieFill = document.getElementById('pieFill');
+    if (pieFill) {
+        pieFill.setAttribute('stroke-dasharray', `${dashArray} ${circumference}`);
+    }
+    document.querySelector('#pieChart text:first-of-type').textContent = percent + '%';
+    document.getElementById('pieMastered').textContent = mastered;
+    document.getElementById('pieTotal').textContent = total;
+    
+    // 更新话题柱状图
+    const topics = [...new Set(words.map(w => w.topic))];
+    const barsContainer = document.getElementById('topicBars');
+    if (topics.length === 0) {
+        barsContainer.innerHTML = '<div class="empty-msg">暂无数据</div>';
+    } else {
+        let html = '';
+        const colors = ['#667eea', '#e74c3c', '#27ae60', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#3498db', '#2ecc71'];
+        topics.forEach((topic, i) => {
+            const topicWords = words.filter(w => w.topic === topic);
+            const totalTopic = topicWords.length;
+            const masteredTopic = topicWords.filter(w => state.mastered.has(wordData.indexOf(w))).length;
+            const rate = totalTopic > 0 ? Math.round(masteredTopic / totalTopic * 100) : 0;
+            const color = colors[i % colors.length];
+            html += `
+                <div class="bar-item">
+                    <span class="label">${topic}</span>
+                    <div class="bar-bg">
+                        <div class="bar-fill" style="width:${rate}%;background:${color};"></div>
+                    </div>
+                    <span class="percent">${rate}%</span>
+                </div>
+            `;
+        });
+        barsContainer.innerHTML = html;
+    }
+    
+    // 更新已掌握列表
+    const masteredWords = words.filter((w, idx) => state.mastered.has(idx));
+    const masteredBody = document.getElementById('masteredTable');
+    if (masteredWords.length === 0) {
+        masteredBody.innerHTML = '<tr><td colspan="3" class="empty-msg">还没有已掌握的单词，加油！</td></tr>';
+    } else {
+        masteredBody.innerHTML = masteredWords.map(w => `
+            <tr><td>${w.word}</td><td>${w.meaning}</td><td>${w.topic}</td></tr>
+        `).join('');
+    }
+}
+
+// ============================================================
+// 6. 错题本更新
+// ============================================================
+function updateWrongTab() {
+    const words = getFilteredWords();
+    const wrongWords = words.filter((w, idx) => state.wrongWords.has(idx));
+    const wrongBody = document.getElementById('wrongTable');
+    if (wrongWords.length === 0) {
+        wrongBody.innerHTML = '<tr><td colspan="3" class="empty-msg">🎉 太棒了！没有错题！</td></tr>';
+    } else {
+        wrongBody.innerHTML = wrongWords.map(w => `
+            <tr><td>${w.word}</td><td>${w.meaning}</td><td>${w.topic}</td></tr>
+        `).join('');
+    }
+}
+
+// ============================================================
+// 7. 工具函数
+// ============================================================
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+// ============================================================
+// 8. 标签页切换
+// ============================================================
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    
+    // 更新对应的标签页内容
+    if (tabId === 'tab-progress') {
+        updateProgressTab();
+    } else if (tabId === 'tab-wrong') {
+        updateWrongTab();
+    }
+}
+
+// ============================================================
+// 9. 初始化
+// ============================================================
+function init() {
+    // 标签页切换事件
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            switchTab(this.dataset.tab);
+        });
+    });
+    
+    // 模式切换
+    document.querySelectorAll('input[name="mode"]').forEach(el => {
+        el.addEventListener('change', function() {
+            state.mode = this.value;
+            state.answered = false;
+            updateQuestion();
+        });
+    });
+    
+    // 话题筛选
+    document.getElementById('topicFilter').addEventListener('change', function() {
+        state.topicFilter = this.value;
+        state.currentIndex = 0;
+        state.mastered = new Set();
+        state.wrongWords = new Set();
+        state.score = 0;
+        state.total = 0;
+        updateQuestion();
+        updateStats();
+        updateProgressTab();
+        updateWrongTab();
+    });
+    
+    // 填充话题下拉框
+    const topics = [...new Set(wordData.map(w => w.topic))];
+    const select = document.getElementById('topicFilter');
+    topics.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        select.appendChild(opt);
+    });
+    
+    // 初始化
+    updateQuestion();
+    updateStats();
+    updateProgressTab();
+    updateWrongTab();
+}
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
